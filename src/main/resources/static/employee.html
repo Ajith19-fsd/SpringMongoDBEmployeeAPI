@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee API</title>
+</head>
+<body>
+<h1>Employee API Form</h1>
+
+<form id="employeeForm">
+    <input type="text" id="employeeId" placeholder="Employee ID" required><br>
+    <input type="text" id="name" placeholder="Name" required><br>
+    <input type="email" id="email" placeholder="Email" required><br>
+    <input type="text" id="location" placeholder="Location" required><br>
+    <button type="submit">Add Employee</button>
+</form>
+<p id="addResult"></p>
+
+<h2>All Employees</h2>
+<button onclick="getAllEmployees()">Show Employees</button>
+<ul id="employeeList"></ul>
+
+<script>
+    const baseUrl = "http://localhost:8080/api";
+
+    document.getElementById("employeeForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const employee = {
+            employeeId: document.getElementById("employeeId").value,
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            location: document.getElementById("location").value
+        };
+        fetch(baseUrl + "/employees", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(employee)
+        })
+        .then(res => res.json())
+        .then(data => document.getElementById("addResult").innerText = "Added: " + JSON.stringify(data));
+    });
+
+    function getAllEmployees() {
+        fetch(baseUrl + "/displayAll")
+            .then(res => res.json())
+            .then(data => {
+                let list = document.getElementById("employeeList");
+                list.innerHTML = "";
+                data.forEach(emp => {
+                    let li = document.createElement("li");
+                    li.textContent = emp.employeeId + " - " + emp.name + " (" + emp.location + ")";
+                    list.appendChild(li);
+                });
+            });
+    }
+</script>
+</body>
+</html>
